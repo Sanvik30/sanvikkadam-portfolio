@@ -590,6 +590,9 @@ footer{border-top:1px solid var(--bd);padding:44px 0 56px;color:var(--tx2);font:
 
 .pin-figure.pins-off .pin-box{display:none}
 .jump a.on{color:var(--ac);text-decoration:underline;text-decoration-color:var(--ac);text-underline-offset:6px}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1),filter .7s cubic-bezier(.16,1,.3,1);filter:blur(2px)}
+.reveal.is-visible{opacity:1;transform:none;filter:blur(0)}
 </style>
 </head>
 <body>
@@ -734,7 +737,7 @@ footer{border-top:1px solid var(--bd);padding:44px 0 56px;color:var(--tx2);font:
 <rect x="10" y="10" width="250" height="56" rx="8" fill="var(--bg)" stroke="var(--bd)" stroke-width="1.5"/><text x="24" y="34">Customer application</text><text class="s" x="24" y="53">Chatbot, BI tool, or an agent framework</text>
 <rect x="10" y="90" width="250" height="104" rx="8" fill="var(--ac)" fill-opacity=".12" stroke="var(--ac)" stroke-width="1.5"/><text x="24" y="114">CQI agent</text><text class="s" x="24" y="133">1&nbsp;&nbsp;Retrieve the right context</text><text class="s" x="24" y="149">2&nbsp;&nbsp;Generate SQL++ from it</text><text class="s" x="24" y="165">3&nbsp;&nbsp;Execute, self-correct on error</text>
 <line x1="135" y1="194" x2="135" y2="218" stroke="var(--tx2)" stroke-width="1.5" marker-end="url(#q1)"/><text class="n" x="145" y="210">query</text>
-<rect x="10" y="218" width="250" height="56" rx="8" fill="var(--bg)" stroke="var(--bd)" stroke-width="1.5"/><text x="24" y="242">Couchbase cluster</text><text class="s" x="24" y="261">Returns rows, or the error that triggers a retry</text>
+<rect x="10" y="218" width="250" height="76" rx="8" fill="var(--bg)" stroke="var(--bd)" stroke-width="1.5"/><text x="24" y="242">Couchbase cluster</text><text class="s" x="24" y="261">Returns rows, or the error</text><text class="s" x="24" y="277">that triggers a retry</text>
 <line x1="260" y1="142" x2="282" y2="142" stroke="var(--bd)" stroke-width="1.5" stroke-dasharray="3 3"/>
 <rect x="282" y="90" width="150" height="150" rx="8" fill="var(--bg)" stroke="var(--bd)" stroke-width="1.5"/><text x="296" y="114">Capella UI</text><text class="s" x="296" y="133">Developer curates</text><text class="s" x="296" y="148">and versions meaning</text><text class="ac" x="296" y="182">Metastore</text><text class="s" x="296" y="201">Versioned semantic</text><text class="s" x="296" y="216">model JSON, free &mdash;</text><text class="s" x="296" y="231">outlives any agent</text>
 </svg></div><div class="sv-n"><svg viewBox="0 0 300 410" role="img" aria-label="CQI architecture: a customer application sends a question to the CQI agent, which retrieves context, generates SQL++ and executes it with self-correction against a Couchbase cluster. Capella UI and the metastore sit to the side, versioning the semantic model.">
@@ -1314,6 +1317,40 @@ footer{border-top:1px solid var(--bd);padding:44px 0 56px;color:var(--tx2);font:
       body: body
     }).then(done).catch(done);
   });
+})();
+</script>
+<script>
+(function(){
+  var targets = Array.prototype.slice.call(document.querySelectorAll(
+    '.impact .proof, .work > h2, .work > details.acc, .exp > h2, .exp .xr, .about > h2, .about .ab, .vs'
+  ));
+  if (!targets.length) return;
+
+  var siblingCount = new Map();
+  targets.forEach(function(el){
+    el.classList.add('reveal');
+    var p = el.parentElement;
+    var n = siblingCount.get(p) || 0;
+    if (n > 0) { el.style.transitionDelay = (Math.min(n, 5) * 90) + 'ms'; }
+    siblingCount.set(p, n + 1);
+  });
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!('IntersectionObserver' in window) || reduce) {
+    targets.forEach(function(el){ el.classList.add('is-visible'); });
+    return;
+  }
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, {threshold: 0.12, rootMargin: '0px 0px -10% 0px'});
+
+  targets.forEach(function(el){ io.observe(el); });
 })();
 </script>
 </body>
