@@ -1157,8 +1157,6 @@ footer{border-top:1px solid var(--bd);padding:44px 0 56px;color:var(--tx2);font:
   window.addEventListener("resize",function(){if(window.innerWidth>760&&r.classList.contains("menu-open"))setMenu(false)});
   var f=document.getElementById("fig");
   if("IntersectionObserver" in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){f.classList.add("in");io.disconnect()}},{threshold:.35});io.observe(f)}else{f.classList.add("in")}
-  var ds=[].slice.call(document.querySelectorAll("details.acc"));
-  ds.forEach(function(d){d.addEventListener("toggle",function(){if(d.open)ds.forEach(function(o){if(o!==d)o.open=false})})});
   var home=document.getElementById("top");
   var V={
     "#cqi":[document.getElementById("cqi"),"CQI case study | Sanvik Kadam"],
@@ -1319,6 +1317,7 @@ footer{border-top:1px solid var(--bd);padding:44px 0 56px;color:var(--tx2);font:
   });
 })();
 </script>
+
 <script>
 (function(){
   var targets = Array.prototype.slice.call(document.querySelectorAll(
@@ -1351,6 +1350,83 @@ footer{border-top:1px solid var(--bd);padding:44px 0 56px;color:var(--tx2);font:
   }, {threshold: 0.12, rootMargin: '0px 0px -10% 0px'});
 
   targets.forEach(function(el){ io.observe(el); });
+})();
+</script>
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var groups = {};
+
+  document.querySelectorAll('details.acc').forEach(function(details){
+    var groupKey = details.getAttribute('name');
+    if (groupKey) details.removeAttribute('name'); // we manage exclusivity ourselves, so it can animate
+
+    var summary = details.querySelector('summary');
+    var body = details.querySelector('.acc-body');
+    if (!summary || !body) return;
+
+    var animation = null, isClosing = false, isExpanding = false;
+
+    function shrink(){
+      if (!details.open) return;
+      isClosing = true;
+      details.style.overflow = 'hidden';
+      var startHeight = details.offsetHeight;
+      var endHeight = summary.getBoundingClientRect().height;
+      if (animation) animation.cancel();
+      if (reduce) { details.open = false; details.style.height = details.style.overflow = ''; isClosing = false; return; }
+      animation = details.animate(
+        { height: [startHeight + 'px', endHeight + 'px'] },
+        { duration: 280, easing: 'cubic-bezier(.4,0,.2,1)' }
+      );
+      animation.onfinish = function(){
+        details.open = false;
+        animation = null; isClosing = false;
+        details.style.height = details.style.overflow = '';
+      };
+      animation.oncancel = function(){ isClosing = false; };
+    }
+
+    function expand(){
+      details.style.overflow = 'hidden';
+      details.style.height = details.offsetHeight + 'px';
+      details.open = true;
+      requestAnimationFrame(function(){
+        isExpanding = true;
+        var startHeight = details.offsetHeight;
+        var endHeight = summary.getBoundingClientRect().height + body.getBoundingClientRect().height;
+        if (animation) animation.cancel();
+        if (reduce) { details.style.height = details.style.overflow = ''; isExpanding = false; return; }
+        animation = details.animate(
+          { height: [startHeight + 'px', endHeight + 'px'] },
+          { duration: 320, easing: 'cubic-bezier(.4,0,.2,1)' }
+        );
+        animation.onfinish = function(){
+          animation = null; isExpanding = false;
+          details.style.height = details.style.overflow = '';
+        };
+        animation.oncancel = function(){ isExpanding = false; };
+      });
+    }
+
+    var ctrl = { details: details, shrink: shrink, expand: expand };
+    if (groupKey) (groups[groupKey] = groups[groupKey] || []).push(ctrl);
+
+    summary.addEventListener('click', function(e){
+      e.preventDefault();
+      var isOpenNow = isExpanding || (details.open && !isClosing);
+      if (isOpenNow) {
+        shrink();
+      } else {
+        if (groupKey && groups[groupKey]) {
+          groups[groupKey].forEach(function(other){
+            if (other.details !== details) other.shrink();
+          });
+        }
+        expand();
+      }
+    });
+  });
 })();
 </script>
 </body>
